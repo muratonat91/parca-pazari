@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+/* Renk: celik grisi notr zemin; tek vurgu eski tezgahlarin yesil boyasi. Kose: denetim 6, yuzey 12. */
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-zemin: #f2f4f4; --color-yuzey: #ffffff; --color-cizgi: #d3d8d9; --color-ince: #e6e9ea; --color-sahne: #e4e8e9;
+  --color-murekkep: #15191b; --color-ikincil: #535c60;
+  --color-vurgu: #00614f; --color-vurguk: #004a3c; --color-vurgua: #e0eeea;
+  --color-derin: #053a30; --color-buz: #bcd8d0; --color-kor: #ffb31a;
+  --color-kirmizi: #b3261e; --color-kirmizia: #fae7e5; --color-yesil: #1c6b2f; --color-yesila: #e2f1e4; --color-kehribar: #7a4d00; --color-kehribara: #faeccb;
+}
+@layer base {
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
+  body { @apply bg-zemin font-sans text-murekkep antialiased; font-variant-numeric: tabular-nums; line-height: 1.5; font-kerning: none; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.12; letter-spacing: -0.018em; font-stretch: 106%; }
+  button, input, select, textarea { font-kerning: none; }
+  p { text-wrap: pretty; }
+  .grid > * { min-width: 0; }
+  button, summary, [role='tab'], label:has(input) { cursor: pointer; } button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-vurgu); outline-offset: 2px; }
+  ::selection { background: #b9ddd4; }
+  dialog::backdrop { background: rgb(15 20 22 / 0.55); }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-vurgu px-5 text-base font-semibold text-white transition-colors hover:bg-vurguk disabled:bg-[#9fb3ae]; }
+  .vitrin { @apply bg-derin text-white; } .vitrin :focus-visible { outline-color: var(--color-kor); } .vitrin .sahne :focus-visible { outline-color: var(--color-vurgu); }
+  .btn-kor { @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-md bg-kor px-7 text-lg font-bold text-[#231700] transition-[background-color,transform] hover:bg-[#ffc44d] active:scale-[.98]; }
+  .bag-acik { @apply font-medium text-white underline decoration-white/50 underline-offset-3 hover:decoration-white; }
+  .btn2 { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#a9b1b4] bg-yuzey px-4 text-base font-semibold transition-colors hover:border-murekkep disabled:opacity-50; }
+  .btnk { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-cizgi bg-yuzey px-3 text-[15px] font-medium transition-colors hover:border-murekkep disabled:opacity-50 pointer-coarse:min-h-11; }
+  .bag { @apply font-medium text-vurgu underline decoration-vurgu/35 underline-offset-3 hover:decoration-vurgu; }
+  .girdi { @apply block min-h-11 w-full rounded-md border border-[#8a9196] bg-yuzey px-3 text-base text-murekkep placeholder:text-[#687176] focus:border-vurgu focus:outline-2 focus:outline-offset-0 focus:outline-vurgu disabled:bg-zemin; }
+  textarea.girdi { @apply py-2; }
+  .kutu { @apply rounded-xl bg-yuzey; }
+  .sahne { @apply rounded-xl bg-sahne; }
+  .not { @apply rounded-md bg-kehribara px-3 py-2 text-[15px] text-kehribar; }
+  .tablo { @apply w-full text-[15px]; }
+  .tablo th { @apply border-b border-cizgi px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ikincil; }
+  .tablo td { @apply border-b border-ince px-3 py-2.5 align-top; }
+  .tablo tr:last-child td { @apply border-b-0; }
+  .tablo :is(th, td):first-child { @apply sm:pl-6; } .tablo :is(th, td):last-child { @apply sm:pr-6; }
+  .duz :is(th, td):first-child { padding-left: 0; } .duz :is(th, td):last-child { padding-right: 0; }
+  .sag { text-align: right !important; }
+  .tablo td.sag { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: no-preference) { .gel { animation: gel 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; } @keyframes gel { from { opacity: 0; transform: translateY(6px); } } }
+
+/* Kutu icindeki mutlak konumlu ogeler (gizli basliklar) sayfayi genisletmesin */
+.overflow-x-auto { position: relative; }

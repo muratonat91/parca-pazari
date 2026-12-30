@@ -1,0 +1,14 @@
+// STL'den bulunan delik, cap ve parca tipi, ayni parcanin STEP okumasiyla ayni olmali: node test/stl.mjs [baska.step ...]
+import zlib from 'node:zlib'; import { readFileSync } from 'node:fs'; import { OcctKernel } from 'occt-wasm'; import { stepAnaliz } from '../src/cad/analiz.js'; import { stlAnaliz } from '../src/cad/ag.js';
+const k = await OcctKernel.init(); let ok = 0, bad = 0;
+const yaz = (P, I, M) => { const b = new ArrayBuffer(84 + (I.length / 3) * 50), d = new DataView(b); d.setUint32(80, I.length / 3, true); for (let t = 0; t < I.length / 3; t++) for (let e = 0; e < 3; e++) { const i = I[t * 3 + e] * 3, p = M([P[i], P[i + 1], P[i + 2]]); for (let j = 0; j < 3; j++) d.setFloat32(84 + t * 50 + 12 + e * 12 + j * 4, p[j], true); } return b; };
+const c = Math.cos(0.5), s = Math.sin(0.5), egik = ([x, y, z]) => { const y1 = c * y - s * z, z1 = s * y + c * z; return [c * x + s * z1 + 10, y1 - 5, -s * x + c * z1 + 3]; };
+const parca = [...JSON.parse(readFileSync('server/ornek/parcalar.json')).map((p) => [p.code, zlib.gunzipSync(Buffer.from(p.step, 'base64'))]), ...process.argv.slice(2).map((f) => [f.split(/[\\/]/).pop(), readFileSync(f)])];
+const oz = (o) => { const m = new Map(); for (const h of o.holes) { const a = `${Math.round(h.d * 20) / 20}${h.blind ? 'k' : ''}${h.center ? 'm' : ''}`; m.set(a, (m.get(a) || 0) + h.n); } return [o.shape, o.shape === 'donel' ? `Ø${Math.round(o.dia * 10) / 10}x${Math.round(o.length * 10) / 10}` : o.dims.map((x) => Math.round(x * 5) / 5).join('x'), o.hole_count, [...m].sort().map((x) => x.join(':')).join(' '), o.side_mill].join(' | '); };
+for (const [ad, d] of parca) {
+  const a = stepAnaliz(k, d), sonuc = [[0.35, (p) => p, 'normal'], [0.6, (p) => p, 'kaba'], [0.35, egik, 'egik']].map(([aci, M, tur]) => { const m = k.meshShape(k.importStep(d), { linearDeflection: Math.max(0.02, a.ozet.dims[0] / 600), angularDeflection: aci }), t0 = Date.now(), b = stlAnaliz(yaz(m.positions, m.indices, M)); return { tur, o: b.ozet, ms: Date.now() - t0, acik: b.acik, t: m.triangleCount }; }); k.releaseAll();
+  const ref = oz(a.ozet); for (const x of sonuc) { const v = oz(x.o), h = Math.abs(x.o.volume / a.ozet.volume - 1); if (v === ref && h < 0.03) ok++; else { bad++; console.log('FARK', ad, x.tur, `${x.t} ucgen ${x.ms} ms acik ${x.acik} hacim %${(h * 100).toFixed(2)}\n   STEP ${ref} duvar ${a.ozet.min_wall}\n   STL  ${v} duvar ${x.o.min_wall}`); } }
+}
+// Egik kaydedilmis STEP de duz duran ile ayni okunur
+for (const [ad, d] of parca.slice(0, 14)) { const a = stepAnaliz(k, d).ozet, e = k.exportStep(k.transform(k.importStep(d), [c, s * s, s * c, 10, 0, c, -s, -5, -s, c * s, c * c, 3])), b = stepAnaliz(k, e).ozet; k.releaseAll(); if (oz(a) === oz(b)) ok++; else { bad++; console.log('EGIK STEP', ad, oz(a), oz(b)); } }
+console.log(`${ok} gecti, ${bad} fark`); process.exit(bad ? 1 : 0);
